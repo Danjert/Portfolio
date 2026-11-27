@@ -1,6 +1,6 @@
 # Cybersecurity Portfolio
 
-Welcome to my cybersecurity portfolio repository 
+ Welcome to my cybersecurity portfolio repository. 
 
 The purpose of this repository is to showcase practical cybersecurity projects and technical assessments. Here, you will find documentation highlighting:
 
@@ -13,7 +13,7 @@ The purpose of this repository is to showcase practical cybersecurity projects a
 ## Featured Walkthroughs & Projects
 
 ### Local Enterprise SOC Environment
-* **[Module 1 - Firewall Deployment](./Local_Enterprise_SOC_Lab/Module1_Firewall_Deployment.md)**
+* **[Module 1 - Firewall Deployment](./Local_Enterprise_SOC_Lab/Module_1_Firewall_Deployment.md)**
   * **Overview:** This documentation details the design, deployment, and validation of an enterprise-grade OPNsense perimeter firewall, featuring multi-zone network segmentation, static IP architecture, explicit stateful filtering matrices, and Splunk SIEM syslog telemetry verification.
 
 * **[Module 2 - Splunk SIEM Deployment](./Local_Enterprise_SOC_Lab/Module_2_Splunk_Deployment.md)**
@@ -24,6 +24,9 @@ The purpose of this repository is to showcase practical cybersecurity projects a
 
 * **[Module 4 - Suricata IDS](./Local_Enterprise_SOC_Lab/Module_4_IDS_Deployment.md)**
   * **Overview:** This documentation details the deployment, configuration, and integration of the Suricata Intrusion Detection System directly onto the OPNsense perimeter firewall (`10.0.100.1`). It highlights passive PCAP live mode configuration, promiscuous mode interface mapping across segmented zones, Hyperscan pattern-matching optimization, Emerging Threats ruleset provisioning, and EVE JSON syslog streaming routed to Splunk Enterprise (`10.0.100.10`) for automated field extraction and network threat visibility.
+
+* **[Module 5 - Wazuh HIDS](./Local_Enterprise_SOC_Lab/Module_5_Wazuh_HIDS_Deployment.md)**
+  * **Overview:** This documentation covers the deployment, configuration, and integration of the Wazuh host-based intrusion detection (HIDS) stack on the Ubuntu Server (`10.0.100.10`). It highlights scoped UFW and OPNsense firewall rules (`TCP 1514/1515`), Windows 11 DMZ agent enrollment (`10.0.50.100`), XPath event channel noise filtering, JSON alert ingestion into Splunk (`index=wazuh`), custom detection rule authoring (`100200` mapped to MITRE ATT&CK `T1136.001`), and end-to-end validation via Atomic Red Team simulation.
 
 ### TryHackMe
 * **[Corridor - IDOR Vulnerability Assessment](./TryHackMe/Corridor)**
@@ -37,4 +40,5 @@ The purpose of this repository is to showcase practical cybersecurity projects a
 ##  Connect
 
 [LinkedIn](https://www.linkedin.com/in/daniel-alejandro-jerez-torres/)
+
 [GitHub](https://github.com/Danjert)

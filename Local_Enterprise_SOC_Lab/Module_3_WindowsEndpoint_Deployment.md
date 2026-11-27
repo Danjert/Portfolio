@@ -2,13 +2,13 @@
 
 ## 1. Executive Summary & Core Objectives
 
-In this module, I focused on provisioning and onboarding a Windows 11 Enterprise endpoint (`10.0.50.100`) inside of the DMZ network segment of my SOC lab environment. 
+In this module, I focused on provisioning and onboarding a Windows 11 Enterprise endpoint (`10.0.50.100`) within the DMZ network segment of my SOC lab environment. 
 
 To achieve enterprise-grade visibility and detect advanced adversary techniques, default Windows logging would be insufficient. This phase involved:
-* Provisioning a Windows 11 Enterprise virtual machine in VirtualBox inside of the DMZ subnet (`10.0.50.0/24`).
+* Provisioning a Windows 11 Enterprise virtual machine in VirtualBox within the DMZ subnet (`10.0.50.0/24`).
 * Configuring advanced local Windows audit policies to capture critical security events, including command-line execution and PowerShell script block logging.
-* Deploying Sysmon (System Monitor) configured with the industry-standard **SwiftOnSecurity** XML template to capture better crafted network telemetry.
-* Installing and configuring the **Splunk Universal Forwarder (UF)** to securely stream structured event logs and Sysmon telemetry over TCP `9997` to my central Splunk SIEM indexer (`10.0.100.10`).
+* Deploying Sysmon (System Monitor) configured with the industry-standard **SwiftOnSecurity** XML template to capture richer host telemetry.
+* Installing and configuring the **Splunk Universal Forwarder (UF)** to stream structured event logs and Sysmon telemetry over TCP `9997` to my central Splunk SIEM indexer (`10.0.100.10`).
 * Validating end-to-end endpoint telemetry ingestion and searchability within Splunk Enterprise.
 
 ---
@@ -18,7 +18,7 @@ To achieve enterprise-grade visibility and detect advanced adversary techniques,
 ### 2.1 VirtualBox Hardware & Network Architecture
 I deployed the Windows endpoint onto an isolated virtual machine (`Windows-Endpoint`) configured to simulate a corporate user workstation situated inside the DMZ perimeter zone.
 
-* **Compute Allocation**: 4 vCPUs, 6 GB RAM, 60 GB Virtual Disk (Dynamic Allocation).
+* **Resource Allocation**: 4 vCPUs, 6 GB RAM, 60 GB Virtual Disk (Dynamic Allocation).
 * **Network Topology**:
   * **Adapter 1**: Internal Network / DMZ Bridge (`vbr1` / `10.0.50.0/24`).
 
@@ -36,10 +36,17 @@ To ensure reliable telemetry forwarding and prevent IP disruptions across networ
 Default Windows Security Event Log policies omit critical forensic data such as process command-line arguments and script execution blocks. To capture high-fidelity adversary indicators, I configured advanced audit policies via Local Group Policy (`secpol.msc`).
 
 ### 3.1 Targeted Audit Categories
-1. **Detailed Tracking > Audit Process Creation (Event ID 4688):** Enabled inclusion of command-line arguments in process creation events to detect hidden execution or payload staging.
+1. **Detailed Tracking > Audit Process Creation (Event ID 4688):** Enabled inclusion of command-line arguments in process creation events to detect hidden execution or payload staging. (Command-line capture also requires **Administrative Templates > System > Audit Process Creation > Include command line in process creation events**.)
 2. **Account Logon / Logon (Event IDs 4624, 4625, 4634):** Enabled success and failure auditing for logon sessions.
 3. **DS Access / Object Access / Policy Change:** Configured baseline tracking for privilege usage and security policy modifications.
 4. **PowerShell Script Block Logging (Event ID 4104):** Enabled via Group Policy (`Administrative Templates > Windows Components > Windows PowerShell`) to capture full script blocks executed in memory, mitigating fileless PowerShell attacks.
+5. **Account Management > User Account Management (Event IDs 4720, 4726, 4738 and related):** Enabled success and failure auditing so that account creation, deletion and changes are logged.
+
+I verify the effective policy with:
+```powershell
+auditpol /get /category:*
+auditpol /get /subcategory:"User Account Management"
+```
 
 ---
 
@@ -70,7 +77,7 @@ I installed the **Splunk Universal Forwarder** MSI package onto the Windows 11 e
 * **Receiving Indexer:** `10.0.100.10:9997`
 
 ### 5.2 Configuring `outputs.conf`
-To ensure encrypted and reliable TCP forwarding over port `9997` to my Ubuntu Splunk indexer, I configured `C:\Program Files\SplunkUniversalForwarder\etc\system\local\outputs.conf`:
+To ensure reliable TCP forwarding over port `9997` to my Ubuntu Splunk indexer (the traffic is not encrypted in this lab, and TLS can be enabled for production), I configured `C:\Program Files\SplunkUniversalForwarder\etc\system\local\outputs.conf`:
 ```ini
 [tcpout]
 defaultGroup = primary_indexers
@@ -83,7 +90,7 @@ server = 10.0.100.10:9997
 I configured `C:\Program Files\SplunkUniversalForwarder\etc\system\local\inputs.conf` to target key Windows channels and Sysmon operational logs:
 ```ini
 [default]
-host = Windows-Endpoint
+host = Win11-Endpoint
 
 [WinEventLog://Security]
 disabled = 0
@@ -94,15 +101,15 @@ index = win_logs
 [WinEventLog://Microsoft-Windows-Sysmon/Operational]
 disabled = 0
 renderXml = true
-source = XmlWinEventlog:Microsoft-Windows-Sysmon/Operational
+source = XmlWinEventLog:Microsoft-Windows-Sysmon/Operational
 index = sysmon
 ```
 
-**Note:** I configured these files this way because I installed two add-ons on my Splunk instance **(Splunk Add-on for Sysmon and Splunk Add-on for Microsoft Windows)** so it can parse the XML logs and extracts the fields allowing me to work in a more efficient manner.
+**Note:** I installed two add-ons on the Splunk instance, the **Splunk Add-on for Sysmon** and the **Splunk Add-on for Microsoft Windows**, with sharing set to **Global**. They parse the XML events and extract fields such as `Image`, `CommandLine`, `ParentImage` and `User`. The add-ons key their extractions on the event **source**, so the `source` lines above must match exactly, including capitalization (`XmlWinEventLog:...`). With a different `source`, the events are indexed but no fields are extracted.
 
 After finalizing configuration changes, I restarted the forwarder service to apply the pipeline:
 ```powershell
-Restart-Service SplunkForwarder
+& "C:\Program Files\SplunkUniversalForwarder\bin\splunk.exe" restart
 ```
 
 ---
@@ -128,31 +135,46 @@ I validated that the pipeline was working by generating an event through the Win
 powershell.exe -Command "Write-Host 'THIS IS A TEST FOR SPLUNK'; Start-Sleep -s 1"
 ```
 
-1. I opened Splunk Web on my Ubuntu server (`https://10.0.100.10:8000`), navigated to **Search & Reporting**, and executed one query to look for this event on the `win_logs` index which is the one coming from windows logs:
+1. I opened Splunk Web (`https://10.0.100.10:8000`), navigated to **Search & Reporting**, and executed a query to find the event in the `win_logs` index, which is the one coming from Windows logs:
     ```spl
     index=win_logs CommandLine="*THIS IS A TEST FOR SPLUNK*"
     ```
 
-    ![win_logs query](./Assets/win1.png)
+    ![win_logs query](./Assets/win2.png)
 
-2. To confirm the `sysmon`pipeline I executed a similar query pointed towards its index:
+2. To confirm the `sysmon` pipeline I executed a similar query pointed towards its index:
     ```spl
     index=sysmon CommandLine="*THIS IS A TEST FOR SPLUNK*"
     ```
 
-     ![sysmon query](./Assets/win2.png) 
+    ![sysmon query](./Assets/win1.png) 
 
  **Results:** Confirmed real-time ingestion, parsing and field extraction of Windows Security and Sysmon event logs.
+
+### 6.3 Noise Reduction (Splunk's Own Processes)
+
+After onboarding, a large share of the process-creation telemetry came from the Splunk Universal Forwarder itself (for example, `splunk-powershell.exe` and `splunk-regmon.exe` spawned by `splunkd.exe`). To prevent these benign helper processes from flooding Sysmon Event ID 1 (`ProcessCreate`) logs, I added an exclusion rule inside the `<EventFiltering>` section of the Sysmon configuration:
+
+```xml
+<RuleGroup groupRelation="or" name="Splunk noise">
+  <ProcessCreate onmatch="exclude">
+    <ParentImage condition="begin with">C:\Program Files\SplunkUniversalForwarder\bin\</ParentImage>
+  </ProcessCreate>
+</RuleGroup>
+```
+
+The updated configuration is applied with `sysmon64.exe -c <config-file>`. Excluding by the full installation path, rather than the executable name alone, prevents a malicious binary from masquerading under a Splunk filename to evade logging. In a production environment where raw telemetry must be preserved for forensic completeness, this noise can be filtered at search time instead (e.g., `NOT ParentImage="C:\Program Files\SplunkUniversalForwarder\bin\*"`), whereas endpoint-level filtering was used here to conserve lab storage and indexing volume.
 
 ---
 
 
-## 7. Deployment State Summary
+## 7. Summary
 
 | Component | Configuration Parameter | Operational Status |
- --- | :--- | :--- |
+| :--- | :--- | :--- |
 | **Endpoint Host IP** | `10.0.50.100` (Static DMZ) | Active |
-| **Advanced Auditing** | Process Creation (4688 w/ CLI), PowerShell (4104) | Enabled |
-| **Sysmon EDR Engine** | Sysmon v15+ w/ SwiftOnSecurity XML | Active & Monitoring |
-| **Forwarder Agent** | Splunk Universal Forwarder | Forwarding via TCP `9997` |
-| **Target Index** | `sysmon` index on `10.0.100.10` | Receiving & Indexing Telemetry |
+| **Advanced Auditing** | Process Creation (4688 w/ CLI), PowerShell (4104), Account Management (4720/4726) | Enabled |
+| **Sysmon** | Sysmon v15+ w/ SwiftOnSecurity XML (endpoint telemetry) | Active & Monitoring |
+| **Forwarder Agent** | Splunk Universal Forwarder (plain TCP) | Forwarding via TCP `9997` |
+| **Target Indexes** | `win_logs` (Security) and `sysmon` on `10.0.100.10` | Receiving & Indexing Telemetry |
+| **Splunk Add-ons** | Add-on for Sysmon, Add-on for Microsoft Windows (Global) | Extracting fields |

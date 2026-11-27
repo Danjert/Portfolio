@@ -17,9 +17,9 @@ Building upon the network segmentation established in Module 1, this phase invol
 ## 2. Ubuntu Server Provisioning & System Hardening
 
 ### 2.1 VirtualBox Hardware & Network Architecture
-I deployed the Splunk Indexer and Search Head onto a single dedicated Ubuntu Server 22.04/24.04 LTS virtual machine (`Splunk-Indexer`).
+I deployed the Splunk Indexer and Search Head onto a single dedicated Ubuntu Server virtual machine (VirtualBox VM `Splunk-Indexer`, hostname `vm2splunk`; OS version Ubuntu 26.04.1 LTS).
 
-* **Compute Allocation**: 4 vCPUs, 8 GB RAM, 80 GB Virtual Disk (Dynamic Allocation).
+* **Resource Allocation**: 6 vCPUs, 10 GB RAM, 100 GB Virtual Disk (Dynamic Allocation). This configuration is used because the Wazuh stack added in Module 5 shares this VM with Splunk.
 * **Dual-NIC Network Topology**:
   * **Adapter 1 (`enp0s3`)**: NAT (Temporary internet access for system updates and package installation).
   * **Adapter 2 (`enp0s8`)**: Internal Network / Host-Only Adapter (`10.0.100.0/24` Management Subnet).
@@ -33,7 +33,7 @@ network:
   version: 2
   ethernets:
     enp0s3:
-      dhcp4: true
+      dhcp4: false
     enp0s8:
       match:
         macaddress: 08:00:27:1a:c8:99
@@ -107,7 +107,7 @@ sudo ufw allow 8000/tcp        # Splunk Web UI
 sudo ufw allow 5140/udp        # OPNsense Remote Syslog Ingestion
 sudo ufw allow 9997/tcp        # Universal Forwarder Receiving Port
 sudo ufw enable
-sudo ufw status verbose
+sudo ufw status verbose        # Check
 ```
 
 ---
@@ -117,20 +117,20 @@ sudo ufw status verbose
 ### 3.1 Downloading the Splunk Enterprise Package
 I downloaded the Splunk Enterprise Linux installer archive (`.tgz`) from the official Splunk Portal directly into the `/tmp` directory:
 ```bash
-#This URl would change depending on the version details
+# This URL will change depending on the version details
 cd /tmp
-wget -O splunk-9.x.x-linux-x86_64.tgz "https://download.splunk.com/products/splunk/releases/9.x.x/linux/splunk-9.x.x-linux-x86_64.tgz"
+wget -O splunk-10.4.0-linux-x86_64.tgz "https://download.splunk.com/products/splunk/releases/10.4.0/linux/splunk-10.4.0-linux-x86_64.tgz"
 ```
 
 ### 3.2 Non-Root Service Account & Extraction
-To keep the infrastructure aligned with  least-privilege security principles, I created a dedicated system user (`splunk`) to run Splunk Enterprise without superuser privileges:
+To keep the infrastructure aligned with least-privilege security principles, I created a dedicated system user (`splunk`) to run Splunk Enterprise without superuser privileges:
 ```bash
 # Create dedicated splunk system group and user
 sudo addgroup --system splunk
 sudo adduser --system --ingroup splunk --disabled-password splunk
 
 # Extract installer archive to /opt
-sudo tar -xvzf /tmp/splunk-9.x.x-linux-x86_64.tgz -C /opt
+sudo tar -xvzf /tmp/splunk-10.4.0-linux-x86_64.tgz -C /opt
 
 # Transfer directory ownership to splunk user
 sudo chown -R splunk:splunk /opt/splunk
@@ -148,18 +148,22 @@ sudo systemctl status splunk
 ## 4. Index Design & Data Input Configuration
 
 ### 4.1 Dedicated Index Creation (`opnsense`)
-I created a dedicated `opnsense` index to optimize search performance, manage policies, and isolate network perimeter telemetry for a cleaner work environment.
+I created a dedicated `opnsense` index to optimize search performance and isolate network perimeter telemetry for a cleaner work environment.
 1. In Splunk Web (`https://10.0.100.10:8000`), I navigated to **Settings** > **Indexes**.
 2. I created a new event index named `opnsense` and saved the configuration.
+
+> Note: Splunk Web uses HTTP by default. Enabling HTTPS (**Settings > Server settings > General settings > Enable SSL**) is recommended.
 
 ### 4.2 UDP Syslog Listener (`5140`) for OPNsense
 To capture syslog streams emitted by the OPNsense firewall, I configured a UDP data input via the Splunk Web interface:
 1. Navigated to **Settings** > **Data Inputs** > **UDP**.
 2. Created a new UDP input with the following specifications:
    * **Port:** `5140`
-   * **Source type:** `opnsense:filterlog`
+   * **Source type:** `opnsense`
    * **Host:** `IP`
    * **Index:** `opnsense`
+
+The input uses the add-on's base sourcetype `opnsense`. `TA-opnsense` then inspects each event and re-tags it (for example `opnsense:filterlog` or `opnsense:suricata:json`).
 
 ### 4.3 TCP Receiver Port (`9997`) Groundwork
 To prepare the SIEM for endpoint telemetry onboarding via the Splunk Universal Forwarder, I enabled receiving port `9997`:
@@ -167,12 +171,19 @@ To prepare the SIEM for endpoint telemetry onboarding via the Splunk Universal F
 2. Under **Receive data**, clicked **Add new**.
 3. Set the receiving port to `9997` and verified that its status showed as **Enabled**.
 
+### 4.4 Endpoint Indexes (`win_logs`, `sysmon`)
+For the Windows endpoint onboarded in Module 3, I created two more event indexes under **Settings** > **Indexes**:
+* `win_logs`: Windows Security events.
+* `sysmon`: Sysmon operational events.
+
+Separate indexes allow different access control and retention for each data source and keep searches fast. Module 5 adds a `wazuh` index.
+
 ---
 
 ## 5. Splunk Add-on for OPNsense (`TA-opnsense`) Installation & Parsing Rationale
 
 ### 5.1 Architecture & Design Rationale
-Raw OPNsense logs arrive over UDP as comma-separated BSD syslog strings. Without specialized parsing, Splunk treats these logs as unformatted text blocks, which could make the analysis hard to work with due to the need of writing complex manual regex extractions during search time.
+Raw OPNsense logs arrive over UDP as comma-separated BSD syslog strings. Without specialized parsing, Splunk treats these logs as unformatted text blocks, which could make analysis difficult without writing complex search-time regex extractions.
 
 To solve this, I installed the **Splunk Add-on for OPNsense** (`TA-opnsense`). Installing this Add-on provides the following benefits:
 * **Automatic Field Extraction:** Automatically parses raw comma-separated `filterlog` entries into key-value pairs (e.g., `action`, `src_ip`, `dest_ip`, `src_port`, `dest_port`, `protocol`, `interface`).
@@ -181,10 +192,11 @@ To solve this, I installed the **Splunk Add-on for OPNsense** (`TA-opnsense`). I
 
 ### 5.2 Add-on Installation & Configuration Process
 1. **Downloading / Installing the TA:**
-   * In Splunk Web, I navigated to **Apps** > **Find More Apps**.
-   * I manually uploaded the app `.tgz` package via **Apps** > **Manage Apps** > **Install app from file**.
+   * I downloaded the add-on package (`.tgz`) and installed it in Splunk Web via **Apps** > **Manage Apps**.
+   * I set the add-on's sharing to **Global** (**Apps** > **Manage Apps** > **Permissions**) so its extractions apply in every app.
+   * I also installed the **OPNsense App for Splunk**, which provides the dashboards. The add-on provides only parsing and normalization.
 2. **Restarting `splunkd`:**
-   * To ensure the new field extractions, props.conf, and transforms.conf took effect across the parsing pipeline, I restarted the Splunk daemon:
+   * To ensure the new field extractions, `props.conf`, and `transforms.conf` took effect across the parsing pipeline, I restarted the Splunk daemon:
      ```bash
      sudo /opt/splunk/bin/splunk restart
      ```
@@ -199,7 +211,7 @@ With Splunk listening on UDP 5140 and parsing incoming events via the OPNsense T
 2. Navigated to **System** > **Settings** > **Logging / Targets**.
 3. Created a new target entry with the following parameters:
    * **Transport**: `UDP(4)`
-   * **Applications**: `firewall (filterlog)`
+   * **Applications**: `Select All`
    * **Hostname**: `10.0.100.10`
    * **Port**: `5140`
 4. Saved and applied the configuration.
@@ -227,22 +239,19 @@ To ensure end-to-end data flow and verify that incoming telemetry was properly p
    sudo tcpdump -i any udp port 5140 -nn -c 5
    ```
 
-### 7.2 OPNsense Synthetic Test Trigger
-I triggered a manual log entry from the OPNsense shell to test the pipeline:
-```bash
-logger -p local0.info -t filterlog "OPNsense test firewall packet forwarding verification"
-```
+### 7.2 Generating Real Firewall Traffic
+I generated traffic that crossed the firewall (for example, pinging an external address and browsing from a lab host) and checked Splunk.
 
 ### 7.3 Splunk Search & Parsing Verification
 I opened Splunk Web (`https://10.0.100.10:8000`) and ran the following query in Search & Reporting:
 ```spl
-index=opnsense source="udp:5140"
+index=opnsense
 ```
-**Results:** I confirmed that live logs were successfully populating the `opnsense` index with fully extracted fields (`action`, `src_ip`, `dest_ip`, `dest_port`) supplied by `TA-opnsense`.
+**Results:** I confirmed that live firewall events were populating the `opnsense` index with fields extracted by `TA-opnsense` (`action`, `src_ip`, `dest_ip`, `dest_port`).
 
 ---
 
-## 8. Deployment State Summary
+## 8. Summary
 
 | Component | Configuration Parameter | Operational Status |
 | :--- | :--- | :--- |
@@ -251,6 +260,9 @@ index=opnsense source="udp:5140"
 | **System Tuning** | 4GB Swap, `limits.conf` (64k nofile), `sysctl` | Applied |
 | **Service Account** | `splunk` user (Non-root) | Systemd Boot-Start Enabled |
 | **Index & Technology Add-on** | `opnsense` index, `TA-opnsense` installed | Active & Extracting CIM Fields |
-| **Syslog Listener** | `UDP:5140` (`sourcetype=opnsense:filterlog`) | Receiving & Parsing Firewall Logs |
+| **Endpoint Indexes** | `win_logs`, `sysmon` | Created (used in Module 3) |
+| **Syslog Listener** | `UDP:5140` (`sourcetype=opnsense`, re-tagged by `TA-opnsense`) | Receiving & Parsing Firewall Logs |
 | **Forwarder Listener** | `TCP:9997` | Active (Prepped for Future Sources) |
 | **UFW Rules** | Ports `22`, `8000`, `5140`, `9997` allowed | Active |
+
+![Splunk Test Log](./Assets/Splunk1.png)

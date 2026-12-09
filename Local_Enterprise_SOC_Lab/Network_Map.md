@@ -1,6 +1,6 @@
 # SOC Lab Network Map & Asset Inventory
 
-This document serves as a reference for the lab's network layout, asset addressing, firewall policy, and telemetry flows. It is meant to be read alongside the modules in this directory.
+This document serves as a reference for the lab's network layout, asset addressing, firewall policy and telemetry flows. It is meant to be read alongside the modules in this directory.
 
 ---
 
@@ -51,9 +51,9 @@ flowchart TB
 
 | Asset | Zone | IP address | Role | Software |
 | :--- | :--- | :--- | :--- | :--- |
-| OPNsense firewall | All | `10.0.100.1` / `10.0.50.1` / `10.0.200.1` | Gateway, firewall, IDS | OPNsense, Suricata (`ET open` rulesets) |
+| OPNsense firewall | All | `10.0.100.1` / `10.0.50.1` / `10.0.200.1` | Gateway, firewall and IDS | OPNsense, Suricata (`ET open` rulesets) |
 | Ubuntu server (`vm2splunk`) | Core | `10.0.100.10` | SIEM and host detection | Splunk Enterprise, Wazuh manager, indexer and dashboard |
-| Windows 11 Enterprise endpoint | DMZ | `10.0.50.100` | Monitored workstation | Sysmon (SwiftOnSecurity config), Splunk Universal Forwarder, Wazuh agent, Atomic Red Team |
+| Windows 11 Enterprise endpoint | DMZ | `10.0.50.100` | Monitored workstation | Sysmon (SwiftOnSecurity config), Splunk Universal Forwarder, Wazuh agent and Atomic Red Team |
 | Metasploitable | DMZ | `10.0.50.200` | Intentionally vulnerable target | **Not Yet Provisioned** |
 | Kali Linux | Attacker | `10.0.200.50` | Adversary simulation | **Not Yet Provisioned** |
 
@@ -75,7 +75,6 @@ Rules are evaluated per interface, from the top. This table summarizes the inten
 | Core Management | Attacker | **Block** |
 | Core Management | Everything else | Pass (default LAN rules) |
 | WAN | Internal zones | Default deny, no inbound rules |
-
 
 ---
 
@@ -100,12 +99,12 @@ Rules are evaluated per interface, from the top. This table summarizes the inten
 | Wazuh Dashboard | `https://10.0.100.10` | Core Management / Host Machine |
 | SSH to the Ubuntu Server | `10.0.100.10:22` | Core Management / Host Machine |
 
-> **Note:** VMs were configured with a Host-Only adapter through the hypervisor to simulate dedicated management consoles.
+> **Note:** Virtual machines were configured with a Host-Only adapter through the hypervisor to simulate dedicated management consoles.
 
 ---
 
 ## 7. Known Limitations
 
 * All systems run on one hypervisor, so isolation is enforced by virtual networks and firewall rules, not by physical separation.
-* Suricata sees only traffic that crosses the firewall. Traffic between hosts on the same DMZ segment (for example the Windows endpoint and Metasploitable) does not pass through the firewall and is not inspected.
-* Splunk and the Wazuh stack share one VM, which is a lab shortcut.
+* Suricata sees only traffic that crosses the firewall. Traffic between hosts on the same DMZ segment (for example, the Windows endpoint and Metasploitable) does not pass through the firewall and is not inspected.
+* Splunk and the Wazuh stack share one virtual machine, which is a lab shortcut.

@@ -2,17 +2,17 @@
 
 ## 1. Executive Summary & Core Objectives
 
-Modules 1 to 4 built the network segmentation, the SIEM, the Windows endpoint telemetry and the network IDS. In this module I added a **host-based detection layer** with Wazuh, and connected its alerts to Splunk so that every detection source can be investigated from one place.
+Modules 1 to 4 built the network segmentation, the SIEM, the Windows endpoint telemetry and the network IDS. In this module, a **host-based detection layer** was added with Wazuh, and its alerts were connected to Splunk so that every detection source can be investigated from one place.
 
 This phase involved:
 
-- Deploying the Wazuh server stack (manager, indexer and dashboard) on the existing Ubuntu server (`10.0.100.10`).
-- Opening only the ports Wazuh needs, on the host firewall (UFW) and on the OPNsense DMZ interface.
-- Enrolling the Windows 11 endpoint (`10.0.50.100`) as a Wazuh agent.
-- Tuning the agent's Windows event collection to remove noisy, low-value events.
-- Forwarding Wazuh alerts into Splunk (`index=wazuh`) and installing the **Wazuh SOC Investigation** app for dashboards.
-- Validating the whole chain with a failed-logon test and an Atomic Red Team test (MITRE ATT&CK T1136.001).
-- Writing a custom Wazuh rule so the tested technique maps to the correct MITRE ID.
+- Deploying the Wazuh server stack (manager, indexer and dashboard) on the existing Ubuntu server (`10.0.100.10`)
+- Opening only the ports Wazuh needs, on the host firewall (UFW) and on the OPNsense DMZ interface
+- Enrolling the Windows 11 endpoint (`10.0.50.100`) as a Wazuh agent
+- Tuning the agent's Windows event collection to remove noisy, low-value events
+- Forwarding Wazuh alerts into Splunk (`index=wazuh`) and installing the **Wazuh SOC Investigation** app for dashboards
+- Validating the whole chain with a failed-logon test and an Atomic Red Team test (MITRE ATT&CK T1136.001)
+- Writing a custom Wazuh rule so the tested technique maps to the correct MITRE ID
 
 ---
 
@@ -67,7 +67,7 @@ flowchart TB
 | :-- | :-- |
 | Server | Ubuntu Server VM `10.0.100.10` (shared with Splunk Enterprise) |
 | Wazuh version | `4.14.10` |
-| RAM | The Wazuh indexer and Splunk both use significant memory. I raised the VM from 8 GB to 10 GB |
+| RAM | The Wazuh indexer and Splunk both use significant memory. The VM was raised from 8 GB to 10 GB |
 | Kernel parameter | `vm.max_map_count = 262144`, already set in Module 2 (section 2.5). This value is also required by the Wazuh indexer |
 | Agent | Windows 11 Enterprise endpoint `10.0.50.100` |
 
@@ -79,7 +79,7 @@ Sharing one VM between two heavy applications is a lab shortcut. In production, 
 
 ### 4.1 Installation (all-in-one)
 
-I used Wazuh's assisted installer, which deploys the manager, indexer and dashboard on a single node:
+Wazuh's assisted installer was used, which deploys the manager, indexer and dashboard on a single node:
 
 ```bash
 curl -sO https://packages.wazuh.com/4.x/wazuh-install.sh
@@ -94,7 +94,7 @@ The installer prints the admin credentials at the end.
 sudo systemctl status wazuh-manager wazuh-indexer wazuh-dashboard
 ```
 
-I then opened the dashboard at `https://10.0.100.10` from the management network and confirmed the login page and the overview loaded.
+The dashboard was then opened at `https://10.0.100.10` from the management network, confirming the login page and the overview loaded.
 
 ![Wazuh Dashboard](./Assets/Wazuh1.png)
 
@@ -116,7 +116,7 @@ The DMZ ruleset from Module 1 blocks everything except specific services, so age
 
 | Action | Source | Destination | Port | Description |
 | :-- | :-- | :-- | :-- | :-- |
-| **Pass** | DMZ network (`10.0.50.0/24`) | `10.0.100.10` | TCP `1514`, `1515` | Allow Wazuh agent to manager  |
+| **Pass** | DMZ network (`10.0.50.0/24`) | `10.0.100.10` | TCP `1514`, `1515` | Allow Wazuh agent to manager |
 
 ---
 
@@ -130,7 +130,7 @@ msiexec.exe /i $env:TEMP\wazuh-agent.msi /q WAZUH_MANAGER='10.0.100.10' WAZUH_AG
 NET START WazuhSvc
 ```
 
-The agent enrolled automatically using port `1515`. I confirmed it in the dashboard under **Agents**, where `Win11Endpoint` showed as **Active**, and on the server with:
+The agent enrolled automatically using port `1515`. Confirmation was made in the dashboard under **Agents**, where `Win11Endpoint` showed as **Active**, and on the server with:
 
 ```bash
 sudo /var/ossec/bin/agent_control -l
@@ -146,7 +146,7 @@ sudo /var/ossec/bin/agent_control -l
 
 A default Windows agent sends a large number of repetitive events that never become useful alerts (for example the Windows Filtering Platform and Software Protection events). Filtering them at the source reduces network, disk and index load.
 
-I edited `C:\Program Files (x86)\ossec-agent\ossec.conf` and used XPath queries inside each `<localfile>` block:
+`C:\Program Files (x86)\ossec-agent\ossec.conf` was edited using XPath queries inside each `<localfile>` block:
 
 ```xml
 <localfile>
@@ -175,7 +175,7 @@ Restart-Service -Name WazuhSvc
 
 ### 6.2 Optional: Sysmon in Wazuh
 
-To send Sysmon events to Wazuh in addition to Splunk, I added this configuration block and restarted the agent:
+To send Sysmon events to Wazuh in addition to Splunk, this configuration block was added and the agent was restarted:
 
 ```xml
 <localfile>
@@ -243,7 +243,7 @@ Fields were extracted and the event timestamps matched the JSON timestamp.
 
 ### 7.6 Wazuh SOC Investigation app
 
-I installed the community **Wazuh SOC Investigation** app. It does not collect data, it only provides dashboards (overview, authentication, MITRE ATT&CK mapping, host investigation, incident timeline and alert triage) over `index=wazuh`. It is a small, recently released app, so I used it in the lab only. Its Search Scope dashboard defaults to `index=wazuh`, which matches this setup.
+The community **Wazuh SOC Investigation** app was installed. It does not collect data, it only provides dashboards (overview, authentication, MITRE ATT&CK mapping, host investigation, incident timeline and alert triage) over `index=wazuh`. It is a small, recently released app, so it was used in the lab only. Its Search Scope dashboard defaults to `index=wazuh`, which matches this setup.
 
 ![Wazuh SOC Investigation Dashboard](./Assets/Wazuh4.png)
 
@@ -253,7 +253,7 @@ I installed the community **Wazuh SOC Investigation** app. It does not collect d
 
 ### 8.1 Failed logon test
 
-From an elevated prompt on the endpoint I generated a failed network logon:
+From an elevated prompt on the endpoint, a failed network logon was generated:
 
 ```powershell
 net use \\localhost\IPC$ /user:fakeuser wrongpassword
@@ -263,7 +263,7 @@ Wazuh decoded the Security event 4625 (`targetUserName: fakeuser`, `logonType: 3
 
 ### 8.2 Atomic Red Team: T1136.001 (Create Account: Local Account)
 
-Test `T1136.001-4` creates a local user from a command prompt. I ran it on the lab VM, then removed the account with the test's cleanup:
+Test `T1136.001-4` creates a local user from a command prompt. It was run on the lab VM, then the account was removed with the test's cleanup:
 
 ```powershell
 Invoke-AtomicTest T1136.001 -TestNumbers 4
@@ -354,5 +354,5 @@ index=wazuh agent.name=Win11Endpoint rule.id IN (60109,60110,60111,100200)
 
 ## 12. Limitations
 
-- The Wazuh stack shares a VM with Splunk, which is acceptable for a lab but not for production.
-- Wazuh's registry integrity monitoring is noisy by default and dominates the MITRE dashboard counts. Tuning it is a follow-up task.
+- The Wazuh stack shares a VM with Splunk, which is acceptable for a lab but not for production
+- Wazuh's registry integrity monitoring is noisy by default and dominates the MITRE dashboard counts. Tuning it is a follow-up task

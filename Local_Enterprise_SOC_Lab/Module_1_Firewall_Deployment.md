@@ -2,11 +2,11 @@
 
 ## 1. Executive Summary & Design Rationale
 
-In an enterprise production environment, perimeter protection, granular network segmentation, and centralized logging form the foundation of a defense-in-depth, least-privilege architecture. Flat networks are inherently dangerous, meaning that a single compromised endpoint or vulnerable server allows adversaries to easily move laterally or escalate privileges across systems.
+In an enterprise production environment, perimeter protection, granular network segmentation and centralized logging form the foundation of a defense-in-depth, least-privilege architecture. Flat networks are inherently dangerous, meaning that a single compromised endpoint or vulnerable server allows adversaries to easily move laterally or escalate privileges across systems.
 
-This document serves as the primary architectural blueprint and implementation guide for **Module 1** of my Enterprise Security Operations Center (SOC) Lab: **Perimeter Defense and Multi-Zone Network Segmentation via OPNsense**.
+This document serves as the primary architectural blueprint and implementation guide for **Module 1** of the Enterprise Security Operations Center (SOC) Lab: **Perimeter Defense and Multi-Zone Network Segmentation via OPNsense**.
 
-```
+```text
                                   +------------------------+
                                   |  External / Internet   |
                                   +-----------+------------+
@@ -50,17 +50,16 @@ This document serves as the primary architectural blueprint and implementation g
 A common point of confusion in virtualized environments is the distinction between **logical network topology** and **physical virtual machine co-location**:
 
 * **Logical Topology (Diagrammed Above):** OPNsense operates at the perimeter as an inline layer-3 router and stateful firewall. It maps virtual interface gateways (`.1`) into each isolated network segment, controlling all packet flows between boundaries.
-* **Physical Hypervisor Co-location:** For this environment, all of the lab infrastructure, including the OPNsense Firewall VM, Ubuntu VM, Windows 11 VM, Metasploitable VM, and Kali VM, resides on the same underlying hypervisor. Isolation is enforced at the hypervisor switch level via separate virtual bridges (no 802.1Q VLAN tagging is used) attached to discrete OPNsense virtual network interfaces (`vtnet0` - `vtnet3`), alongside a Host-Only adapter simulating dedicated management access.
+* **Physical Hypervisor Co-location:** For this environment, all of the lab infrastructure, including the OPNsense Firewall VM, Ubuntu VM, Windows 11 VM, Metasploitable VM and Kali VM, resides on the same underlying hypervisor. Isolation is enforced at the hypervisor switch level via separate virtual bridges (no 802.1Q VLAN tagging is used) attached to discrete OPNsense virtual network interfaces (`vtnet0` - `vtnet3`), alongside a Host-Only adapter simulating dedicated management access.
 
 ### Why OPNsense?
 
 OPNsense was selected as the central routing engine and stateful firewall due to its robust feature set:
 
-* **Hardened FreeBSD Base:** Provides high-throughput packet processing, deterministic kernel routing, and robust stateful packet filtering (`pf`).
-* **Multi-Zone Stateful Rules:** Facilitates strict rule definitions per interface, stateful inspection, and granular logging.
-* **Structured Remote Syslog (`filterlog`):** Emits detailed connection state changes, block decisions, and pass events over standardized BSD syslog (UDP/TCP), enabling detailed ingestion into Splunk CIM (Common Information Model).
+* **Hardened FreeBSD Base:** Provides high-throughput packet processing, deterministic kernel routing and robust stateful packet filtering (`pf`).
+* **Multi-Zone Stateful Rules:** Facilitates strict rule definitions per interface, stateful inspection and granular logging.
+* **Structured Remote Syslog (`filterlog`):** Emits detailed connection state changes, block decisions and pass events over standardized BSD syslog (UDP/TCP), enabling detailed ingestion into Splunk CIM (Common Information Model).
 * **Enterprise Relevance:** Uses the same core concepts as commercial firewalls (zones, stateful rules, per-rule logging). It does not replicate the full feature sets of NGFWs such as Palo Alto Networks or Fortinet.
-
 
 ## 2. OPNsense VM Provisioning & Installation
 
@@ -70,10 +69,10 @@ To deploy OPNsense as a perimeter gateway on the hypervisor, an isolated Virtual
 * **CPU & Memory Allocation:** 2 vCPUs | 4 GB RAM (Ensures sufficient throughput for stateful firewall inspection and log processing).
 * **Storage Allocation:** 32 GB Virtual Disk (Configured with ZFS filesystem for reliability and crash resilience).
 * **Network Interfaces (vNICs):**
-  * `vtnet0` (em0) → **WAN Bridge:** Set to NAT/Bridged mode for upstream Internet connectivity.
-  * `vtnet1` (em1) → **DMZ Network (`10.0.50.0/24`):** Mapped to custom internal network bridge `vbr1`.
-  * `vtnet2` (em2) → **Core Management Network (`10.0.100.0/24`):** Mapped to internal management bridge `vbr2`.
-  * `vtnet3` (em3) → **Attacker Network (`10.0.200.0/24`):** Mapped to isolated attack lab bridge `vbr3`.
+  * `vtnet0` (em0) -> **WAN Bridge:** Set to NAT/Bridged mode for upstream Internet connectivity.
+  * `vtnet1` (em1) -> **DMZ Network (`10.0.50.0/24`):** Mapped to custom internal network bridge `vbr1`.
+  * `vtnet2` (em2) -> **Core Management Network (`10.0.100.0/24`):** Mapped to internal management bridge `vbr2`.
+  * `vtnet3` (em3) -> **Attacker Network (`10.0.200.0/24`):** Mapped to isolated attack lab bridge `vbr3`.
 
 ---
 
@@ -92,10 +91,10 @@ To deploy OPNsense as a perimeter gateway on the hypervisor, an isolated Virtual
 3. **Interface Assignment & IP Configuration (Console Menu):**
    Upon system reboot, accessed the OPNsense boot console menu to assign interface bindings and set static gateway IP addresses:
    * **Interface Binding Setup:**
-     * `WAN` → Mapped to `vtnet0`
-     * `LAN` (Core Mgmt) → Mapped to `vtnet2`
-     * `OPT1` (DMZ) → Mapped to `vtnet1`
-     * `OPT2` (Attacker) → Mapped to `vtnet3`
+     * `WAN` -> Mapped to `vtnet0`
+     * `LAN` (Core Mgmt) -> Mapped to `vtnet2`
+     * `OPT1` (DMZ) -> Mapped to `vtnet1`
+     * `OPT2` (Attacker) -> Mapped to `vtnet3`
    * **IP Address Assignment:**
      * **Core Management (`LAN`):** Configured static IP `10.0.100.1/24`. Disabled DHCP server to enforce static addressing on core security assets.
      * **DMZ (`OPT1`):** Renamed to `DMZ` and assigned static IP `10.0.50.1/24`. Disabled DHCP server.
@@ -107,7 +106,7 @@ To deploy OPNsense as a perimeter gateway on the hypervisor, an isolated Virtual
 
 1. **Web Administrative Access:**
    * Connected to the OPNsense Web GUI from an authorized management host on the Core Management network via `https://10.0.100.1`.
-   * Completed the OPNsense Setup Wizard: set Hostname (`OPNsense`), Domain (`homelab.local`), and DNS servers.
+   * Completed the OPNsense Setup Wizard: set Hostname (`OPNsense`), Domain (`homelab.local`) and DNS servers.
 
 2. **Gateway & Syslog Export Configuration:**
    * Verified WAN outbound NAT rules were automatically generated to allow internet access for internal subnets.
@@ -122,22 +121,22 @@ Accurate, consistent timestamps are essential for correlating events across the 
 
 ## 3. Network Topology & Subnetting Architecture
 
-To mirror a corporate infrastructure, the lab is partitioned into four functional zones: WAN, DMZ, Security Management Core, and an isolated Red Team subnet.
+To mirror a corporate infrastructure, the lab is partitioned into four functional zones: WAN, DMZ, Security Management Core and an isolated Red Team subnet.
 
 ### Subnet Allocations & Host Directory
 
-| Segment / Zone | Interface |Subnet| Gateway IP | Hosted Assets & Roles | Rationale & Security Objectives |
+| Segment / Zone | Interface | Subnet | Gateway IP | Hosted Assets & Roles | Rationale & Security Objectives |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **WAN** | `vtnet0` | Dynamic (DHCP) | Upstream ISP | Outbound Gateway / NAT | Provides Internet reachability for updates while simulating external threat ingress. |
-| **Security Mgmt / Core** | `vtnet2` | `10.0.100.0/24` | `10.0.100.1` | • **Ubuntu Server (`10.0.100.10`)**: Hosts Splunk Enterprise SIEM • **OPNsense Mgmt Interface (`10.0.100.1`)**: Firewall WebGUI & Syslog source. | Secure zone housing centralized SIEM and security tools. Isolated from other networks to prevent tampering or unauthorized access. |
-| **DMZ Target** | `vtnet1` | `10.0.50.0/24` | `10.0.50.1` | • **Windows 11 VM (`10.0.50.100`)**: Enterprise Workstation Endpoint.<br> • **Metasploitable VM (`10.0.50.200`)**: Vulnerable target host. | Simulates internal enterprise user workstation and vulnerable server environment. Primary target zone for attack telemetry generation. |
-| **Red Team / Attack** | `vtnet3` | `10.0.200.0/24` | `10.0.200.1` | • **Kali Linux VM (`10.0.200.50`)**: Threat Actor / Adversary Box. | Dedicated offensive zone to execute adversary emulation (Nmap, Metasploit, etc.). Allowed to scan/attack DMZ, but explicitly blocked from Core Management. |
+| **Security Mgmt / Core** | `vtnet2` | `10.0.100.0/24` | `10.0.100.1` | - **Ubuntu Server (`10.0.100.10`)**: Hosts Splunk Enterprise SIEM<br>- **OPNsense Mgmt Interface (`10.0.100.1`)**: Firewall WebGUI & Syslog source | Secure zone housing centralized SIEM and security tools. Isolated from other networks to prevent tampering or unauthorized access. |
+| **DMZ Target** | `vtnet1` | `10.0.50.0/24` | `10.0.50.1` | - **Windows 11 VM (`10.0.50.100`)**: Enterprise Workstation Endpoint<br>- **Metasploitable VM (`10.0.50.200`)**: Vulnerable target host | Simulates internal enterprise user workstation and vulnerable server environment. Primary target zone for attack telemetry generation. |
+| **Red Team / Attack** | `vtnet3` | `10.0.200.0/24` | `10.0.200.1` | - **Kali Linux VM (`10.0.200.50`)**: Threat Actor / Adversary Box | Dedicated offensive zone to execute adversary emulation (Nmap, Metasploit, etc.). Allowed to scan/attack DMZ, but explicitly blocked from Core Management. |
 
 ---
 
 ## 4. Firewall Rule Implementation & Policy Matrix
 
-To enforce strict default-deny segmentation between the core infrastructure, the vulnerable DMZ endpoints, and the isolated attacker segment, explicit stateful firewall rules were configured on each OPNsense interface.
+To enforce strict default-deny segmentation between the core infrastructure, the vulnerable DMZ endpoints and the isolated attacker segment, explicit stateful firewall rules were configured on each OPNsense interface.
 
 **How to read these tables.** OPNsense evaluates the rules of an interface from top to bottom. The tables list the rules in the order they appear in the GUI for each interface. The **Quick** column shows whether *first match* is enabled for the rule (the orange lightning icon in the rule list). When it is enabled, evaluation stops at that rule. When it is not, a later matching rule can override the decision. Each rule has a policy ID (`POL-xx`) so it can be referenced elsewhere in this repository.
 
@@ -154,8 +153,8 @@ The attacker network is constrained so that simulated threats can target vulnera
 ### 4.2 DMZ Interface Rules (`DMZ` / `10.0.50.0/24`)
 The DMZ hosts high-risk endpoints (Windows 11 and Metasploitable). Traffic from the DMZ is restricted to prevent lateral movement toward the core network, while allowing DNS, web access, gateway ping and telemetry forwarding.
 
-| Policy ID                                          | Action | Quick | Protocol | Source | Destination | Port | Description |
-| :---     | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Policy ID | Action | Quick | Protocol | Source | Destination | Port | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **POL-06** | **Pass** | Yes | TCP | DMZ network | `10.0.100.10` (Splunk) | `9997` | Allow Forward Logging to Splunk |
 | **POL-07** | **Pass** | Yes | TCP | DMZ network | LAN network | `1514-1515` | Allow Wazuh Agent to reach the server |
 | **POL-08** | **Block** | Yes | * | DMZ address, DMZ network | LAN address, LAN network (`10.0.100.0/24`) | * | Block DMZ from LAN |
@@ -181,8 +180,7 @@ The block rule is placed above the default allow rules on purpose. If it were be
 ---
 
 ### 4.4 WAN Interface Rules (`WAN`)
-- **Default Policy:** Implicit deny. No custom inbound rules are defined, so all unsolicited external traffic is dropped. Outbound NAT is enabled to give the internal segments internet access.
-
+* **Default Policy:** Implicit deny. No custom inbound rules are defined, so all unsolicited external traffic is dropped. Outbound NAT is enabled to give the internal segments internet access.
 
 ---
 

@@ -30,19 +30,26 @@ The purpose of this repository is to demonstrate hands-on security capabilities 
 
 * **[Module 5 - Wazuh HIDS](./Local_Enterprise_SOC_Lab/Module_5_Wazuh_HIDS_Deployment.md)**
   * **Overview:** Covers the deployment, configuration, and integration of the Wazuh host-based intrusion detection (HIDS) stack on the Ubuntu Server (`10.0.100.10`), including scoped UFW and OPNsense firewall rules (TCP `1514`/`1515`), Windows 11 DMZ agent enrollment (`10.0.50.100`), XPath event channel noise filtering, JSON alert ingestion into Splunk (`index=wazuh`), custom detection rule authoring (`100200` mapped to MITRE ATT&CK `T1136.001`), and validation via Atomic Red Team simulation.
+<<<<<<< HEAD
 
 * **[Module 6 - Threat Simulations](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/)**
   * **Overview:** (Under Construction) Adversary simulations from the Kali node against the DMZ and Atomic Red Team exercises, tracked via [Coverage Tracker](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/Coverage_Tracker.md), the [Process Folder](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/Process/) (runbooks, workflows, and scripts across Bash, PowerShell, and Python), and planned per-technique folders (such as MITRE `T1136.001 Create Account: Local Account`) covering simulation execution, detection findings, gaps, and lab documentation.
 
 * **[GRC Governance & Risk Artifacts](./Local_Enterprise_SOC_Lab/GRC/)**
   * **Overview:** Contains governance, risk, and compliance documentation for the SOC lab, including [Control Matrix](./Local_Enterprise_SOC_Lab/GRC/Control_Matrix.md) (technical controls mapped to compliance frameworks) and [Risk Register](./Local_Enterprise_SOC_Lab/GRC/Risk_Register.md) (lab risk assessment, likelihood, and mitigation tracking).
+=======
+>>>>>>> b5dc59432ba8695bd181cb22d8a0e4110ce7931b
 
 ### TryHackMe
 * **[Corridor - IDOR Vulnerability Assessment](./TryHackMe/Corridor/)**
   * **Overview:** Contains the security documentation for the Corridor assessment across two deliverables: a technical walkthrough covering endpoint enumeration, hash reversal, and access-control boundary traversal, and an executive report presenting a risk assessment mapped to NIST, MITRE ATT&CK, and OWASP Top 10:2025.
 
 * **[TakeOver - Subdomain Takeover Assessment](./TryHackMe/TakeOver/)**
+<<<<<<< HEAD
   * **Overview:** Contains the security documentation for the TakeOver assessment across two deliverables: a technical walkthrough covering subdomain enumeration via Gobuster, TLS certificate inspection, and dangling DNS CNAME record verification, and an executive report presenting a risk assessment mapped to NIST, MITRE ATT&CK, and the Cyber Kill Chain.
+=======
+  * **Overview:** Contains the security documentation for the Takeover assessment across two deliverables: a technical walkthrough covering subdomain enumeration via Gobuster, TLS certificate inspection, and dangling DNS CNAME record verification, and an executive report presenting a risk assessment mapped to NIST, MITRE ATT&CK, and the Cyber Kill Chain.
+>>>>>>> b5dc59432ba8695bd181cb22d8a0e4110ce7931b
 
 ---
 

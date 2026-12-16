@@ -1,0 +1,102 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261210103112
+Username: WIN11ENDPOINT\endpoint
+RunAs User: WIN11ENDPOINT\endpoint
+Configuration Name: 
+Machine: WIN11ENDPOINT (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 1208
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Technique: T1136.001
+Run folder: Z:\Simulations\T1136.001-4-20261210-103112
+PathToAtomicsFolder = C:\AtomicRedTeam\atomics
+[********BEGIN TEST*******]
+Technique:
+Create Account: Local Account T1136.001
+
+Atomic Test Name:
+Create a new user in a command prompt
+
+Atomic Test Number:
+4
+
+Atomic Test GUID:
+6657864e-0323-4206-9344-ac9cd7265a4f
+
+Description:
+Creates a new user in a command prompt. Upon execution, "The command completed successfully." will be displayed. To verify the new account, run "net user" in powershell or CMD and observe that there is a new user named "T1136.001_CMD"
+
+
+Attack Commands:
+Executor:
+command_prompt
+
+ElevationRequired:
+True
+
+Command:
+net user /add "
+#{username}
+" "
+#{password}
+"
+
+Command (with inputs):
+net user /add "T1136.001_CMD" "T1136.001_CMD!"
+
+
+Cleanup Commands:
+Command:
+net user /del "
+#{username}
+" >nul 2>&1
+
+Command (with inputs):
+net user /del "T1136.001_CMD" >nul 2>&1
+
+[!!!!!!!!END TEST!!!!!!!]
+Review test_details.txt before continuing.
+Checking prerequisites...
+PathToAtomicsFolder = C:\AtomicRedTeam\atomics
+CheckPrereq's for:
+T1136.001-4 Create a new user in a command prompt
+
+Prerequisites met:
+T1136.001-4 Create a new user in a command prompt
+
+START (EST): 2026-12-10T10:31:25.4564528-05:00
+PathToAtomicsFolder = C:\AtomicRedTeam\atomics
+Executing test:
+T1136.001-4 Create a new user in a command prompt
+
+The command completed successfully.
+Exit code: 0
+Done executing test:
+T1136.001-4 Create a new user in a command prompt
+
+EXECUTION END (EST): 2026-12-10T10:31:27.6075091-05:00
+Waiting 15 seconds for telemetry to reach the tools...
+
+PathToAtomicsFolder = C:\AtomicRedTeam\atomics
+Executing cleanup for test:
+T1136.001-4 Create a new user in a command prompt
+
+Done executing cleanup for test:
+T1136.001-4 Create a new user in a command prompt
+
+Waiting 15 seconds for cleanup telemetry...
+END (EST): 2026-12-10T10:33:02.5175631-05:00
+Done. Copy the run folder into the simulation's evidence/ folder.
+**********************
+Windows PowerShell transcript end
+End time: 20261210103302
+**********************

@@ -1,0 +1,54 @@
+﻿PathToAtomicsFolder = C:\AtomicRedTeam\atomics
+
+[********BEGIN TEST*******]
+Technique: 
+Create Account: Local Account T1136.001
+
+Atomic Test Name: 
+Create a new user in a command prompt
+
+Atomic Test Number: 
+4
+
+Atomic Test GUID: 
+6657864e-0323-4206-9344-ac9cd7265a4f
+
+Description: 
+Creates a new user in a command prompt. Upon execution, "The command completed successfully." will be displayed. To verify the new account, run "net 
+user" in powershell or CMD and observe that there is a new user named "T1136.001_CMD"
+
+
+Attack Commands:
+Executor: 
+command_prompt
+
+ElevationRequired: 
+True
+
+Command:
+
+net user /add "
+#{username}
+" "
+#{password}
+"
+
+Command (with inputs):
+
+net user /add "T1136.001_CMD" "T1136.001_CMD!"
+
+
+Cleanup Commands:
+Command:
+
+net user /del "
+#{username}
+" >nul 2>&1
+
+Command (with inputs):
+
+net user /del "T1136.001_CMD" >nul 2>&1
+
+[!!!!!!!!END TEST!!!!!!!]
+
+

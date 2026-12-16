@@ -149,7 +149,7 @@ Simulations/
 
 ---
 
-## 9. Checklist (Copy for Each Simulation)
+## 9. Checklist
 
 Technique: [Txxxx.xxx name] | Atomic test: [ID] | Date: [DATE] | Folder: [path]
 

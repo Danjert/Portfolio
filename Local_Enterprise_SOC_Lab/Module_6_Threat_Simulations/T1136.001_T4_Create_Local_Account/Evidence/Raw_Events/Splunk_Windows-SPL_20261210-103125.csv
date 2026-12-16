@@ -1,0 +1,22 @@
+_time,EventCode,user,TaskCategory,action,name
+2026-12-10T10:31:25.092-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:31:25.116-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:31:25.521-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:31:25.565-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:31:26.107-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:31:26.121-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:31:26.161-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:31:26.189-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:31:26.229-0500,4720,T1136.001_CMD,User Account Management,created,A user account was created
+2026-12-10T10:31:26.253-0500,4722,T1136.001_CMD,User Account Management,modified,A user account was enabled
+2026-12-10T10:31:26.254-0500,4724,T1136.001_CMD,User Account Management,modified,An attempt was made to reset an accounts password
+2026-12-10T10:31:26.254-0500,4738,T1136.001_CMD,User Account Management,modified,A user account was changed
+2026-12-10T10:31:27.340-0500,4688,WIN11ENDPOINT$,Process Creation,allowed,A new process has been created
+2026-12-10T10:32:46.805-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:32:46.832-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:32:47.270-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:32:47.282-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:32:47.315-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:32:47.335-0500,4688,endpoint,Process Creation,allowed,A new process has been created
+2026-12-10T10:32:47.356-0500,4798,T1136.001_CMD,User Account Management,read,A user's local group membership was enumerated.
+2026-12-10T10:32:47.359-0500,4726,T1136.001_CMD,User Account Management,deleted,A user account was deleted

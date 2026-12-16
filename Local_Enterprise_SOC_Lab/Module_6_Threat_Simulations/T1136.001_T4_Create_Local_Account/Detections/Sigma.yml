@@ -1,0 +1,27 @@
+﻿title: Local User Account Created
+id: 7a4c6f2e-5b1e-4b3b-9c2a-8d7e6f5a4b3c
+status: experimental
+description: Detects the creation of a local user account on a Windows host via Windows Security Event ID 4720 (MITRE ATT&CK T1136.001, Atomic Test #4).
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+author: Detection Engineer
+date: 2026-12-10
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4720
+  condition: selection
+fields:
+  - TargetUserName
+  - TargetDomainName
+  - SubjectUserName
+  - SubjectDomainName
+  - ComputerName
+falsepositives:
+  - Legitimate local account provisioning by system administrators or configuration management scripts
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1136.001

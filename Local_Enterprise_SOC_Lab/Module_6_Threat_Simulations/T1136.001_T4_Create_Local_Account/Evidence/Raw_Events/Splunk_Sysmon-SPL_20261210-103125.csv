@@ -1,0 +1,13 @@
+_time,EventCode,Image,CommandLine,ParentImage,User
+2026-12-10T10:31:25.093-0500,1,C:\Windows\System32\HOSTNAME.EXE,"""C:\WINDOWS\system32\HOSTNAME.EXE""",C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,WIN11ENDPOINT\endpoint
+2026-12-10T10:31:25.118-0500,1,C:\Windows\System32\whoami.exe,"""C:\WINDOWS\system32\whoami.exe""",C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,WIN11ENDPOINT\endpoint
+2026-12-10T10:31:25.526-0500,1,C:\Windows\System32\HOSTNAME.EXE,"""C:\WINDOWS\system32\HOSTNAME.EXE""",C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,WIN11ENDPOINT\endpoint
+2026-12-10T10:31:25.568-0500,1,C:\Windows\System32\whoami.exe,"""C:\WINDOWS\system32\whoami.exe""",C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,WIN11ENDPOINT\endpoint
+2026-12-10T10:31:26.116-0500,1,C:\Windows\System32\cmd.exe,"""cmd.exe"" /c net user /add ""T1136.001_CMD"" ""T1136.001_CMD!""",C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,WIN11ENDPOINT\endpoint
+2026-12-10T10:31:26.167-0500,1,C:\Windows\System32\net.exe,"net  user /add ""T1136.001_CMD"" ""T1136.001_CMD!""",C:\Windows\System32\cmd.exe,WIN11ENDPOINT\endpoint
+2026-12-10T10:31:26.195-0500,1,C:\Windows\System32\net1.exe,"C:\WINDOWS\system32\net1  user /add ""T1136.001_CMD"" ""T1136.001_CMD!""",C:\Windows\System32\net.exe,WIN11ENDPOINT\endpoint
+2026-12-10T10:32:46.808-0500,1,C:\Windows\System32\HOSTNAME.EXE,"""C:\WINDOWS\system32\HOSTNAME.EXE""",C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,WIN11ENDPOINT\endpoint
+2026-12-10T10:32:46.833-0500,1,C:\Windows\System32\whoami.exe,"""C:\WINDOWS\system32\whoami.exe""",C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,WIN11ENDPOINT\endpoint
+2026-12-10T10:32:47.279-0500,1,C:\Windows\System32\cmd.exe,"""cmd.exe"" /c net user /del ""T1136.001_CMD"" &gt;nul 2&gt;&amp;1",C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,WIN11ENDPOINT\endpoint
+2026-12-10T10:32:47.320-0500,1,C:\Windows\System32\net.exe,"net  user /del ""T1136.001_CMD""",C:\Windows\System32\cmd.exe,WIN11ENDPOINT\endpoint
+2026-12-10T10:32:47.339-0500,1,C:\Windows\System32\net1.exe,"C:\WINDOWS\system32\net1  user /del ""T1136.001_CMD""",C:\Windows\System32\net.exe,WIN11ENDPOINT\endpoint

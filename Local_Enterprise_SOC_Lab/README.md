@@ -13,8 +13,8 @@ This directory houses the professional documentation, architecture specification
 * **Network segmentation and firewall policy:** A default-deny, four-zone design with documented rules and a planned hardening step.
 * **Network and host detection:** Suricata signatures on the perimeter and Wazuh rules on the endpoint, with noise reduction in each.
 * **SIEM integration across tools:** One search surface for firewall, IDS, Sysmon, Windows and Wazuh data.
-* **Detection engineering (in progress):** Atomic Red Team tests, MITRE ATT&CK mapping, custom rules and measured results, documented in Module 6.
-* **Troubleshooting and documentation:** Each module records the real problems found and how they were fixed.
+* **Detection engineering:** Atomic Red Team tests, MITRE ATT&CK and D3FEND mapping, custom rules, alert throttling and measured results, including `T1136.001` (Create Local Account) Test #4 on `WIN11ENDPOINT`.
+* **Troubleshooting and documentation:** Each module and simulation records the real problems found, configuration changes applied and how they were verified.
 
 ---
 
@@ -23,7 +23,7 @@ This directory houses the professional documentation, architecture specification
 The laboratory enforces strict Layer 3 isolation across four dedicated virtual networks, using static IP assignments on the internal segments to ensure telemetry consistency:
 
 * **WAN Boundary (`DHCP`):** Upstream internet connection (NAT/Bridged).
-* **DMZ Network (`10.0.50.0/24`):** High-risk service zone hosting target endpoints (Windows 11 and Metasploitable). Outbound traffic is heavily restricted.
+* **DMZ Network (`10.0.50.0/24`):** High-risk service zone hosting target endpoints (`WIN11ENDPOINT` at `10.0.50.100` and Metasploitable). Outbound traffic is heavily restricted.
 * **Core Management / LAN (`10.0.100.0/24`):** Secure management plane housing the central Splunk Enterprise server, the Wazuh manager and the firewall WebGUI.
 * **Attacker Network (`10.0.200.0/24`):** Isolated attacker zone hosting Kali Linux, permitted to route into the DMZ while strictly blocked from the core management plane.
 
@@ -37,7 +37,7 @@ The full diagram, asset inventory, firewall policy summary and telemetry flows a
 | :--- | :--- | :--- | :--- |
 | Firewall | OPNsense (`filterlog`) | Gateway | `index=opnsense` |
 | Network IDS | Suricata (EVE JSON) | OPNsense | `index=opnsense` |
-| Endpoint telemetry | Sysmon + Windows Security | Windows 11 | `index=sysmon`, `index=win_logs` |
+| Endpoint telemetry | Sysmon + Windows Security | Windows 11 (`WIN11ENDPOINT`) | `index=sysmon`, `index=win_logs` |
 | Host detection | Wazuh | Ubuntu server + Windows agent | `index=wazuh` |
 | SIEM | Splunk Enterprise | Ubuntu server | All of the above |
 
@@ -77,10 +77,11 @@ Local_Enterprise_SOC_Lab/
 ├── Module_3_WindowsEndpoint_Deployment.md    # Windows logs & Sysmon
 ├── Module_4_IDS_Deployment.md                # Suricata IDS Deployment
 ├── Module_5_Wazuh_HIDS_Deployment.md         # Wazuh deployment & Splunk integration
-├── Module_6_Threat_Simulations/              # (Work in progress) Adversary simulations
+├── Module_6_Threat_Simulations/              # Adversary simulations & detection validation
 │   ├── README.md                             # Threat simulation methodology & lab execution guide
 │   ├── Coverage_Tracker.md                   # MITRE ATT&CK technique validation & detection status
-│   └── Process/                              # Working notes & simulation execution artifacts
+│   ├── Process/                              # Working notes & simulation execution artifacts
+│   └── T1136.001_T4_Create_Local_Account/    # Atomic Red Team Test #4 simulation & artifacts
 └── Assets/                                   # Screenshots referenced by the modules
 ```
 
@@ -109,7 +110,7 @@ Local_Enterprise_SOC_Lab/
   * **Contents:** Deployment of the Wazuh server stack on the Splunk server, enrollment and tuning of the Windows agent, ingestion of Wazuh alerts into Splunk (`index=wazuh`) with the Wazuh SOC Investigation app, validation with an Atomic Red Team test (MITRE ATT&CK T1136.001) and a custom detection rule.
 
 * **[Module 6 - Threat Simulations](./Module_6_Threat_Simulations/)**
-  * **Contents:** Adversary simulations from the Kali node against the DMZ and Atomic Red Team exercises, tracked via `Coverage_Tracker.md`, the `Process/` folder (runbooks, workflows and `Scripts/` across Bash, PowerShell and Python) and planned per-technique folders (such as MITRE `T1136.001` for Create Account: Local Account) covering simulation execution, detection findings, gaps and lab documentation.
+  * **Contents:** Adversary simulations from the Kali node against the DMZ and Atomic Red Team exercises, tracked via [Coverage Tracker](./Module_6_Threat_Simulations/Coverage_Tracker.md), the [Process folder](./Module_6_Threat_Simulations/Process/) (runbooks, workflows and Scripts across Bash, PowerShell and Python) and planned per-technique folders (such as MITRE [T1136.001](./Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/) for Create Account: Local Account) covering simulation execution, detection findings, gaps and lab documentation.
 
 ---
 

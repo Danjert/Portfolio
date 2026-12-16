@@ -1,0 +1,12 @@
+﻿<!-- Technique: T1136.001 (Create_Local_Account) | Test: #4 | Tier: A | Date: 2026-12-10 | Add to /var/ossec/etc/rules/local_rules.xml -->
+<group name="local,windows,attack,">
+  <rule id="100200" level="8">
+    <if_sid>60109</if_sid>
+    <field name="win.system.eventID">^4720$</field>
+    <description>Windows local user account created: $(win.eventdata.targetUserName)</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+    <group>account_created,persistence,pci_dss_10.2.5,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.2,</group>
+  </rule>
+</group>

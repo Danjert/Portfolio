@@ -1,0 +1,8 @@
+﻿# Rule: Windows Local User Account Created - T1136.001 (Test #4) | Tier: A | Date: 2026-12-10 | Severity: Medium
+# Alert settings: schedule */5 * * * *, time range earliest=-6m@m latest=now, trigger Number of Results > 0 (For each result), throttle 10 minutes by host, target_user, action Add to Triggered Alerts
+
+index=win_logs EventCode=4720
+| stats count earliest(_time) AS first_seen latest(_time) AS last_seen values(user) AS target_user values(action) AS action values(name) AS event_name BY host
+| where count >= 1
+| convert ctime(first_seen) ctime(last_seen)
+| table host target_user count action event_name first_seen last_seen

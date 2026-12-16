@@ -12,9 +12,17 @@ The purpose of this repository is to demonstrate hands-on security capabilities 
 
 ## Featured Walkthroughs & Projects
 
+### Spotlight: Adversary Simulation & Detection Engineering
+* **[T1136.001 - Create Local Account (Atomic Test #4)](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/)**
+  * **Overview:** End-to-end simulation and detection engineering case study executed on `WIN11ENDPOINT` (`10.0.50.100`), covering local user creation and cleanup.
+  * **Key Highlights:** Identified and resolved a Sysmon `EventCode=1` process-creation exclusion gap, deployed Wazuh custom rule `100200` (`level="8"`, MITRE `T1136.001`) and scheduled Splunk alert `Windows Local User Account Created - T1136.001`, validated alert-driven triage and cross-index pivoting, and documented full deliverables including [Detection Report](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/03_Detection_Report.md), [Change Record](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/04_Change_Record.md), [Control Test Workpaper](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/06_Control_Test_Workpaper.md), [Incident Summary (SOC Report)](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/07_Incident_Summary.md) and portable detection rules under [Detections](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/Detections/).
+
 ### Local Enterprise SOC Environment
 * **[Local Enterprise SOC Lab Overview](./Local_Enterprise_SOC_Lab/README.md)**
   * **Overview:** Houses the architecture specifications, network topology [Network Map](./Local_Enterprise_SOC_Lab/Network_Map.md), governance artifacts ([GRC folder](./Local_Enterprise_SOC_Lab/GRC/)), deployment modules (Modules 1 through 5), threat simulations ([Module 6 Threat Simulations](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/)), and lab evidence for an isolated four-zone enterprise SOC environment in Oracle VirtualBox.
+
+* **[Module 6 - Threat Simulations](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/)**
+  * **Overview:** Adversary simulations and Atomic Red Team detection validation exercises, tracked via [Coverage Tracker](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/Coverage_Tracker.md), the [Process Folder](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/Process/) (runbooks, workflows, and scripts across Bash, PowerShell, and Python), and per-technique simulation folders led by [T1136.001 - Create Local Account](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/).
 
 * **[Module 1 - Firewall Deployment](./Local_Enterprise_SOC_Lab/Module_1_Firewall_Deployment.md)**
   * **Overview:** Details the design, deployment, and validation of an OPNsense perimeter firewall, featuring multi-zone network segmentation, static IP architecture, stateful filtering rules, and Splunk SIEM syslog telemetry verification.
@@ -31,12 +39,8 @@ The purpose of this repository is to demonstrate hands-on security capabilities 
 * **[Module 5 - Wazuh HIDS](./Local_Enterprise_SOC_Lab/Module_5_Wazuh_HIDS_Deployment.md)**
   * **Overview:** Covers the deployment, configuration, and integration of the Wazuh host-based intrusion detection (HIDS) stack on the Ubuntu Server (`10.0.100.10`), including scoped UFW and OPNsense firewall rules (TCP `1514`/`1515`), Windows 11 DMZ agent enrollment (`10.0.50.100`), XPath event channel noise filtering, JSON alert ingestion into Splunk (`index=wazuh`), custom detection rule authoring (`100200` mapped to MITRE ATT&CK `T1136.001`), and validation via Atomic Red Team simulation.
 
-* **[Module 6 - Threat Simulations](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/)**
-  * **Overview:** (Under Construction) Adversary simulations from the Kali node against the DMZ and Atomic Red Team exercises, tracked via [Coverage Tracker](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/Coverage_Tracker.md), the [Process Folder](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/Process/) (runbooks, workflows, and scripts across Bash, PowerShell, and Python), and planned per-technique folders (such as MITRE `T1136.001 Create Account: Local Account`) covering simulation execution, detection findings, gaps, and lab documentation.
-
 * **[GRC Governance & Risk Artifacts](./Local_Enterprise_SOC_Lab/GRC/)**
   * **Overview:** Contains governance, risk, and compliance documentation for the SOC lab, including [Control Matrix](./Local_Enterprise_SOC_Lab/GRC/Control_Matrix.md) (technical controls mapped to compliance frameworks) and [Risk Register](./Local_Enterprise_SOC_Lab/GRC/Risk_Register.md) (lab risk assessment, likelihood, and mitigation tracking).
-  
 
 ### TryHackMe
 * **[Corridor - IDOR Vulnerability Assessment](./TryHackMe/Corridor/)**
@@ -44,6 +48,7 @@ The purpose of this repository is to demonstrate hands-on security capabilities 
 
 * **[TakeOver - Subdomain Takeover Assessment](./TryHackMe/TakeOver/)**
   * **Overview:** Contains the security documentation for the TakeOver assessment across two deliverables: a technical walkthrough covering subdomain enumeration via Gobuster, TLS certificate inspection, and dangling DNS CNAME record verification, and an executive report presenting a risk assessment mapped to NIST, MITRE ATT&CK, and the Cyber Kill Chain.
+
 ---
 
 ## Connect

@@ -1,0 +1,10 @@
+_time,agent.name,rule.id,rule.level,rule.description,data.win.system.eventID,data.win.eventdata.targetUserName,data.win.eventdata.commandLine
+2026-12-10T10:31:27.061-0500,Win11Endpoint,60109,8,User account enabled or created,4722,T1136.001_CMD,
+2026-12-10T10:31:27.076-0500,Win11Endpoint,60110,8,User account changed,4738,T1136.001_CMD,
+2026-12-10T10:31:27.616-0500,Win11Endpoint,92052,4,Windows command prompt started by an abnormal process,1,,"\""cmd.exe\"" /c net user /add \""T1136.001_CMD\"" \""T1136.001_CMD!\"""
+2026-12-10T10:31:27.625-0500,Win11Endpoint,92036,3,A C:\\Windows\\System32\\net.exe binary was started by a Windows cmd shell,1,,"net  user /add \""T1136.001_CMD\"" \""T1136.001_CMD!\"""
+2026-12-10T10:31:27.628-0500,Win11Endpoint,92040,12,net1.exe executed a user creation command,1,,"C:\\WINDOWS\\system32\\net1  user /add \""T1136.001_CMD\"" \""T1136.001_CMD!\"""
+2026-12-10T10:32:48.362-0500,Win11Endpoint,92052,4,Windows command prompt started by an abnormal process,1,,"\""cmd.exe\"" /c net user /del \""T1136.001_CMD\"" &gt;nul 2&gt;&amp;1"
+2026-12-10T10:32:48.364-0500,Win11Endpoint,92036,3,A C:\\Windows\\System32\\net.exe binary was started by a Windows cmd shell,1,,"net  user /del \""T1136.001_CMD\"""
+2026-12-10T10:32:48.369-0500,Win11Endpoint,92039,3,A net.exe account discovery command was initiated,1,,"C:\\WINDOWS\\system32\\net1  user /del \""T1136.001_CMD\"""
+2026-12-10T10:32:48.466-0500,Win11Endpoint,60111,8,User account disabled or deleted,4726,T1136.001_CMD,

@@ -1,21 +1,36 @@
-# Cybersecurity Portfolio
+# Daniel Alejandro Jerez Torres - Cybersecurity Portfolio
 
-This repository showcases practical cybersecurity projects, lab engineering, and technical assessments.
+**SOC Operations | Detection Engineering | Adversary Simulation | GRC & Risk**
 
-The purpose of this repository is to demonstrate hands-on security capabilities across detection engineering, infrastructure hardening, and governance documentation. Included materials highlight:
+I build, break, and defend enterprise-style environments to prove how security works in practice, not just on paper. With **5+ years of enterprise IT and security operations experience** (24/7 SOC alert triage, incident investigation, and vulnerability management across 3,000+ endpoints in hybrid networks), a **Master's in Cybersecurity**, an **Executive MBA in ICT**, and **CompTIA Security+**, I bridge hands-on detection engineering with clear risk communication.
 
-- **Technical Tool Proficiency:** Practical applications of security tools, SIEM/HIDS platforms, and command-line utilities.
-- **Methodical Problem-Solving:** Step-by-step configuration, validation, and troubleshooting documentation.
-- **Communication & Reporting:** Clear, structured Markdown write-ups translating technical findings into actionable insights.
+Every project in this portfolio follows the full lifecycle: designing segmented infrastructure, simulating real attacker behavior, hunting down logging blind spots, writing custom detections, and turning raw telemetry into incident reports and GRC artifacts that engineering teams and leadership can actually act on.
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/daniel-alejandro-jerez-torres/)
+[![GitHub](https://img.shields.io/badge/GitHub-Danjert-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Danjert/Portfolio)
+
+**Quick Links:** [Featured Case Study: T1136.001](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/) · [SOC Lab Overview](./Local_Enterprise_SOC_Lab/README.md) · [GRC Artifacts](./Local_Enterprise_SOC_Lab/GRC/) · [TryHackMe Reports](./TryHackMe/)
+
+---
+
+## Core Skills & Tools
+
+* **SIEM, SOAR & EDR:** Splunk Enterprise, Wazuh, Microsoft Defender, Cortex XSOAR, Suricata IDS
+* **Endpoint & Network Security:** Windows Security & Sysmon, Active Directory, Entra ID, OPNsense Firewall
+* **Detection & Automation:** Splunk SPL, Sigma, Wazuh XML, Suricata rules, PowerShell, Python, Bash
+* **Offensive & Vulnerability Testing:** Atomic Red Team, Tenable Nessus, Kali Linux, Gobuster, Hashcat, John the Ripper
+* **Frameworks & Governance:** MITRE ATT&CK, MITRE D3FEND, NIST, ISO 27001, SOC 2, PCI DSS v4.0.1, HIPAA, CIS
 
 ---
 
 ## Featured Walkthroughs & Projects
 
 ### Spotlight: Adversary Simulation & Detection Engineering
-* **[T1136.001 - Create Local Account (Atomic Test #4)](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/)**
-  * **Overview:** End-to-end simulation and detection engineering case study executed on `WIN11ENDPOINT` (`10.0.50.100`), covering local user creation and cleanup.
-  * **Key Highlights:** Identified and resolved a Sysmon `EventCode=1` process-creation exclusion gap, deployed Wazuh custom rule `100200` (`level="8"`, MITRE `T1136.001`) and scheduled Splunk alert `Windows Local User Account Created - T1136.001`, validated alert-driven triage and cross-index pivoting, and documented full deliverables including [Detection Report](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/03_Detection_Report.md), [Change Record](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/04_Change_Record.md), [Control Test Workpaper](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/06_Control_Test_Workpaper.md), [Incident Summary (SOC Report)](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/07_Incident_Summary.md) and portable detection rules under [Detections](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/Detections/).
+
+* **[T1136.001 - Create Local Account (Atomic Red Team Test #4)](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/)**
+  * **What It Demonstrates:** End-to-end detection engineering and SOC workflow execution, simulating unauthorized local account creation and cleanup, catching a real telemetry gap, building custom detections, and producing audit-ready documentation.
+  * **What I Did:** Closed a Sysmon process-creation logging blind spot, authored a custom **EDR/HIDS** detection rule (`100200`, MITRE ATT&CK `T1136.001`), configured a **Splunk** alert (`Windows Local User Account Created - T1136.001`) to reduce alert fatigue, and verified alert triage across log sources.
+  * **Key Artifacts:** [Detection Report](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/03_Detection_Report.md) · [Change Record](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/04_Change_Record.md) · [Control Test Workpaper](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/06_Control_Test_Workpaper.md) · [Incident Summary (SOC Report)](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/07_Incident_Summary.md) · [Portable Detection Rules](./Local_Enterprise_SOC_Lab/Module_6_Threat_Simulations/T1136.001_T4_Create_Local_Account/Detections/)
 
 ### Local Enterprise SOC Environment
 * **[Local Enterprise SOC Lab Overview](./Local_Enterprise_SOC_Lab/README.md)**
@@ -42,7 +57,7 @@ The purpose of this repository is to demonstrate hands-on security capabilities 
 * **[GRC Governance & Risk Artifacts](./Local_Enterprise_SOC_Lab/GRC/)**
   * **Overview:** Contains governance, risk, and compliance documentation for the SOC lab, including [Control Matrix](./Local_Enterprise_SOC_Lab/GRC/Control_Matrix.md) (technical controls mapped to compliance frameworks) and [Risk Register](./Local_Enterprise_SOC_Lab/GRC/Risk_Register.md) (lab risk assessment, likelihood, and mitigation tracking).
 
-### TryHackMe
+### TryHackMe Security Assessments
 * **[Corridor - IDOR Vulnerability Assessment](./TryHackMe/Corridor/)**
   * **Overview:** Contains the security documentation for the Corridor assessment across two deliverables: a technical walkthrough covering endpoint enumeration, hash reversal, and access-control boundary traversal, and an executive report presenting a risk assessment mapped to NIST, MITRE ATT&CK, and OWASP Top 10:2025.
 
@@ -55,4 +70,4 @@ The purpose of this repository is to demonstrate hands-on security capabilities 
 
 [LinkedIn](https://www.linkedin.com/in/daniel-alejandro-jerez-torres/)
 
-[GitHub](https://github.com/Danjert)
+[GitHub](https://github.com/Danjert/Portfolio)
